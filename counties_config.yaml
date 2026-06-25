@@ -1,0 +1,95 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Probate Lead Engine — County Configuration
+# Add a new county block here; no other source files need to change.
+# The "connector_class" value must match the class exported from
+# probate_engine/counties/<module>.py
+# ──────────────────────────────────────────────────────────────────────────────
+
+counties:
+
+  pasco:
+    name: "Pasco County"
+    state: "FL"
+    enabled: true
+    connector_module: "probate_engine.counties.pasco"
+    connector_class: "PascoConnector"
+
+    clerk:
+      # Public access search portal (Pasco uses a custom clerk portal)
+      base_url: "https://www.pascoclerk.com"
+      search_url: "https://www.pascoclerk.com/PublicAccess/Search.aspx?ID=200"
+      case_type_code: "PR"         # Probate case-type filter on the search form
+      rate_limit_seconds: 4        # Polite delay between requests
+      # CSS selectors — update here if the site is redesigned
+      selectors:
+        case_type_select: "select[name='cboState']"
+        search_type_select: "select[name='CaseSearchMode']"
+        date_from: "input[name='DateOfFilingFrom']"
+        date_to: "input[name='DateOfFilingTo']"
+        submit_btn: "input[id='btnSSSubmit']"
+        results_table: "table.gridView"
+        case_row: "table.gridView tr[class*='Row']"
+        case_number_cell: "td:nth-child(1)"
+        filing_date_cell: "td:nth-child(3)"
+        party_name_cell: "td:nth-child(2)"
+        case_detail_link: "td:nth-child(1) a"
+
+    property_appraiser:
+      base_url: "https://www.pascopa.com"
+      search_url: "https://www.pascopa.com/cgi-bin/netcgi/pa_search.cgi"
+      rate_limit_seconds: 4
+      selectors:
+        owner_name_input: "input[name='owner_name']"
+        search_btn: "input[type='submit']"
+        results_table: "table#results"
+        parcel_link: "td a"
+        owner_cell: "td:nth-child(2)"
+        address_cell: "td:nth-child(3)"
+        value_cell: "td:nth-child(5)"
+
+  hernando:
+    name: "Hernando County"
+    state: "FL"
+    enabled: true
+    connector_module: "probate_engine.counties.hernando"
+    connector_class: "HernandoConnector"
+
+    clerk:
+      base_url: "https://www.hernandoclerk.com"
+      search_url: "https://www.hernandoclerk.com/clerk/court-records/search-court-records/"
+      case_type_code: "PR"
+      rate_limit_seconds: 4
+      selectors:
+        case_type_select: "select[name='case_type']"
+        date_from: "input[name='start_date']"
+        date_to: "input[name='end_date']"
+        submit_btn: "button[type='submit']"
+        results_table: "table.case-results"
+        case_row: "table.case-results tbody tr"
+        case_number_cell: "td:nth-child(1)"
+        filing_date_cell: "td:nth-child(2)"
+        party_name_cell: "td:nth-child(3)"
+        case_detail_link: "td:nth-child(1) a"
+
+    property_appraiser:
+      base_url: "https://www.hernandopa.org"
+      search_url: "https://www.hernandopa.org/pa/search"
+      rate_limit_seconds: 4
+      selectors:
+        owner_name_input: "input#owner"
+        search_btn: "button#search-btn"
+        results_table: "table#search-results"
+        parcel_link: "td.parcel a"
+        owner_cell: "td.owner"
+        address_cell: "td.siteaddress"
+        value_cell: "td.justvalue"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Global settings (apply to every county unless overridden)
+# ──────────────────────────────────────────────────────────────────────────────
+global:
+  default_search_days: 7
+  max_concurrent_counties: 2       # Run at most N counties in parallel
+  property_match_threshold: 65     # Minimum fuzzy-match score (0-100) to accept
+  lead_a_max_days: 30             # Filings younger than this are A-tier
+  user_agent: "Mozilla/5.0 (compatible; ProbateLeadEngine/1.0; +https://github.com/goramva/dualarch)"
